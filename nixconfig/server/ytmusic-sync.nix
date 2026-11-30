@@ -1,6 +1,7 @@
 {
   settings,
   pkgs,
+  inputs,
   ...
 }:
 
@@ -17,6 +18,11 @@
 # it whenever it is newer.
 
 let
+  # YouTube changes its player often and breaks older yt-dlp releases
+  # ("Only images are available"), so this takes yt-dlp from nixpkgs master
+  # instead of the slower system nixpkgs.
+  yt-dlp = inputs.nixpkgs_master.legacyPackages.${settings.system}.yt-dlp;
+
   playlistUrl = "https://www.youtube.com/playlist?list=LM";
   musicDir = "/data/music/singlefolder";
 
@@ -35,7 +41,7 @@ in
     requires = [ "data.mount" ];
 
     path = [
-      pkgs.yt-dlp
+      yt-dlp
       pkgs.ffmpeg-full
       pkgs.python3Packages.mutagen # yt-dlp embeds Opus cover art through mutagen
     ];
@@ -44,7 +50,7 @@ in
       PLAYLIST_URL = playlistUrl;
       MUSIC_DIR = musicDir;
       REPO_COOKIES = "${settings.system_repo_root}/secrets/gitcrypt/yt-music-cookies.txt";
-      YTDLP = "${pkgs.yt-dlp}/bin/yt-dlp";
+      YTDLP = "${yt-dlp}/bin/yt-dlp";
     };
 
     serviceConfig = {
@@ -65,8 +71,10 @@ in
   systemd.timers.ytmusic-sync = {
     wantedBy = [ "timers.target" ];
     timerConfig = {
-      OnBootSec = "10m";
-      OnUnitActiveSec = "1h";
+      # Not OnBootSec + OnUnitActiveSec: after the reboot on 2026-11-24 the
+      # timer came up "elapsed" with no next trigger and never fired again
+      # (systemd 262). A realtime schedule survives reboots reliably.
+      OnCalendar = "hourly";
       # Spread the hourly run, YouTube dislikes clockwork.
       RandomizedDelaySec = "5m";
       Persistent = true;

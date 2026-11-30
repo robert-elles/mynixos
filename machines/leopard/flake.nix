@@ -4,7 +4,7 @@
     # nixpkgs.url = "github:NixOS/nixpkgs/8d5f70a07e4dbbd0117e39d8e843b8c3696ad6fc";
     # nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs.follows = "chaotic/nixpkgs";
-    # nixpkgs_master.url = "github:NixOS/nixpkgs/master";
+    nixpkgs_master.url = "github:NixOS/nixpkgs/master"; # yt-dlp for ytmusic-sync
     nixpkgs_pin_virtualbox.url = "github:nixos/nixpkgs/0182a361324364ae3f436a63005877674cf45efb";
     nixpkgs_pin.url = "github:nixos/nixpkgs/2786a2a72088ecf32aea5b3ec52099e6a7cff78f";
     nur = {
