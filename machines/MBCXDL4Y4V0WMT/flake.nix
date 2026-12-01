@@ -24,7 +24,7 @@
     # newer brew than nix-homebrew's pin; must keep up with homebrew-core formula DSL
     nix-homebrew.inputs.brew-src.follows = "brew-src";
     brew-src = {
-      url = "github:Homebrew/brew/7.0.9";
+      url = "github:Homebrew/brew/7.0.18";
       flake = false;
     };
     homebrew-core = {
@@ -167,6 +167,7 @@
             mpv
             cloudflared
             android-tools
+            mpv
           ];
           nixpkgs.overlays = [
             (self: super: {
