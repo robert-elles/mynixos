@@ -36,6 +36,8 @@ in
       '';
       mycursor = "cursor --user-data-dir=$HOME/.cursor-profile-private --extensions-dir=$HOME/.cursor-profile-private/extensions ./";
       h = "herdr --session $(basename $PWD)";
+      # release Technics EAH-AZ80 so the phone can take over (multipoint)
+      btfree = "blueutil --disconnect b8-20-8e-7f-29-b6";
     };
     initContent = ''
       # macOS default soft fd limit (256) is too low for nix flake update's git
@@ -79,6 +81,8 @@ in
       key_path = "/Users/rell/.config/atuin/atuin_key";
     };
   };
+
+  home.packages = [ pkgs.blueutil ];
 
   # Add ~/.rd/bin to PATH
   home.sessionVariables = {

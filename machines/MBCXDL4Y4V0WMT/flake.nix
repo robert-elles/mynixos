@@ -6,10 +6,10 @@
     # nixpkgs.url = "github:NixOS/nixpkgs/master"; # nixpkgs-unstable
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable"; # nixpkgs-unstable
     # audacity 4.0.0 fails to build on newer nixpkgs (QML "reference to 'Type' is ambiguous")
-    nixpkgs_pin.url = "github:NixOS/nixpkgs/ca1659429c950a11a565b5764e37a1b704e17ec8";
-    # opencode 1.18.35
+    # nixpkgs_pin.url = "github:NixOS/nixpkgs/ca1659429c950a11a565b5764e37a1b704e17ec8";
+    # opencode 1.19.3 base; overlays/opencode.nix bumps it to 1.19.5
     # check revisions on https://www.nixhub.io/packages/opencode
-    nixpkgs_opencode.url = "github:NixOS/nixpkgs/8edc0c72e3a38faf5434e40d1f19431125fe4b30";
+    nixpkgs_opencode.url = "github:NixOS/nixpkgs/436e34e0bb929ffed9857ad34d74254ad5101d17";
     nix-darwin.url = "github:nix-darwin/nix-darwin/master";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     home-manager.url = "github:nix-community/home-manager/master";
@@ -61,30 +61,31 @@
 
       configuration =
         { pkgs, ... }:
-        let
-          my-kubernetes-helm =
-            with pkgs;
-            wrapHelm kubernetes-helm {
-              plugins = with pkgs.kubernetes-helmPlugins; [
-                helm-secrets
-                helm-diff
-                helm-s3
-                helm-git
-              ];
-            };
+        # let
+        #   my-kubernetes-helm =
+        #     with pkgs;
+        #     wrapHelm kubernetes-helm {
+        #       plugins = with pkgs.kubernetes-helmPlugins; [
+        #         helm-secrets
+        #         helm-diff
+        #         helm-s3
+        #         helm-git
+        #       ];
+        #     };
 
-          my-helmfile = pkgs.helmfile-wrapped.override {
-            inherit (my-kubernetes-helm) pluginsDir;
-          };
-        in
+        #   my-helmfile = pkgs.helmfile-wrapped.override {
+        #     inherit (my-kubernetes-helm) pluginsDir;
+        #   };
+        # in
         {
           # List packages installed in system profile. To search by name, run:
           # $ nix-env -qaP | grep wget
           environment.systemPackages = with pkgs;
           let
           lapkgs = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-          pinpkgs = inputs.nixpkgs_pin.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-          opencodepkgs = inputs.nixpkgs_opencode.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+          # pinpkgs = inputs.nixpkgs_pin.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+          # overlay bumps opencode to 1.19.5 (not in nixpkgs)
+          opencodepkgs = (inputs.nixpkgs_opencode.legacyPackages.${pkgs.stdenv.hostPlatform.system}).extend (import ./overlays/opencode.nix);
           in
           [
             lapkgs.omp
@@ -122,10 +123,10 @@
             mu-repo # alternative to myrepos
             uv
             # ruff
-            tilt
+            # tilt
             kubectl
-            k9s
-            pinpkgs.audacity
+            # k9s
+            audacity
             # postgresql
             # ffmpeg-full
             # agenix-cli
@@ -145,7 +146,7 @@
 
             # Ai harness and its toolsk
             opencodepkgs.opencode
-            claude-code
+            # claude-code
             # Ai Tools
             (python3.withPackages (ps: [ ps.pdftotext ]))
             # pandoc # umwandeln von dokumenten
