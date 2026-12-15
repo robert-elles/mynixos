@@ -1,15 +1,15 @@
---- a/beetsplug/lastgenre/__init__.py
-+++ b/beetsplug/lastgenre/__init__.py
-@@ -507,7 +507,11 @@
-         """
-         if genres and self.config["keep_existing"].get():
-             artist = self._artist_for_filter(obj)
--            if valid_genres := self._filter_valid(genres, artist=artist):
-+            # With canonicalization, fall through to _try_resolve_stage so
-+            # kept genres also get their parent genres.
-+            if not self.canonicalize and (
-+                valid_genres := self._filter_valid(genres, artist=artist)
-+            ):
-                 return valid_genres, "original fallback"
-             # If the original genre doesn't match a whitelisted genre, check
-             # if we can canonicalize it to find a matching, whitelisted genre!
+--- src/beetsplug/lastgenre/__init__.py	2026-12-12 12:30:13.049689000 +0100
++++ beets-lg-new.py	2026-12-12 12:30:13.430623584 +0100
+@@ -540,7 +540,11 @@
+                 if (norm := normalize_genre(self._log, self.alias_patterns, g))
+             ]
+         )
+-        if valid := self._filter_valid(normalized, artist=artist):
++        # With canonicalization, fall through to _try_resolve_stage so
++        # kept genres also get their parent genres.
++        if (not self.canonicalize) and (
++            valid := self._filter_valid(normalized, artist=artist)
++        ):
+             return valid, "original fallback"
+ 
+         # If no existing genre survived the whitelist even after aliasing,

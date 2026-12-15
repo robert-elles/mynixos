@@ -18,10 +18,18 @@ if [[ " $* " == *" update "* ]]; then
     fi
 
     pushd $LEOPARD || exit
+    LOCK_BEFORE=$(shasum -a 256 flake.lock | cut -d' ' -f1)
     nix flake update
-    # nix flake lock --update-input home-manager
-    # nix flake lock --update-input nixos-hardware
+    LOCK_AFTER=$(shasum -a 256 flake.lock | cut -d' ' -f1)
     popd || exit
+
+    # If no input moved, the lock is byte-identical and there is nothing to
+    # sync, re-pin, or build — skip the whole pipeline.
+    if [[ "$LOCK_BEFORE" == "$LOCK_AFTER" ]]; then
+        echo "flake.lock unchanged — all inputs already up to date. Nothing to sync, pin, or build."
+        echo "Run 'sd leopard syncbuild boot' to force a sync + build after config edits."
+        exit 0
+    fi
 
     # Packages the updated config would build from source are taken from
     # nixpkgs_pin instead (see machines/leopard/pinned-packages.nix), if
@@ -37,7 +45,11 @@ if [[ " $* " == *" update "* ]]; then
 #     popd || exit
 fi
 
-rsync -rvhtz ~/Nextcloud/code/mynixos/ leopard:Nextcloud/code/mynixos/
+# Sync once before building; the update block above already synced when inputs
+# changed, so skip the duplicate transfer here.
+if [[ " $* " != *" update "* ]]; then
+    rsync -rvhtz ~/Nextcloud/code/mynixos/ leopard:Nextcloud/code/mynixos/
+fi
 # rsync -rvhtz ~/code/jules/ falcon:code/jules/ --exclude data --exclude webdata/.scrapy/httpcache --exclude webdata/data
 
 args=("$@")

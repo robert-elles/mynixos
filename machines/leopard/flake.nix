@@ -154,7 +154,7 @@
             # (Optional but recommended) Enable the scx schedulers optimized for CachyOS
             services.scx-loader = {
               enable = true;
-              config.default_sched = "scx_rustland"; # old services.scx default
+              config.default_sched = "scx_rusty"; # successor to dropped scx_rustland
             };
 
             hardware.tuxedo-control-center.enable = true;
@@ -581,6 +581,7 @@
         ../../nixconfig/server/vaultwarden.nix
         ../../nixconfig/server/karakeep.nix
         ../../nixconfig/server/ghostfolio.nix
+        ../../nixconfig/server/dawarich.nix
       ];
     in
     {

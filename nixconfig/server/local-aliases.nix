@@ -48,5 +48,6 @@
   { name = "vaultwarden"; port = 9020; }
   { name = "karakeep"; port = 9021; }
   { name = "ghostfolio"; port = 9022; }
+  { name = "dawarich"; port = 9023; }
   { name = "storage"; port = 9999; }
 ]
