@@ -80,96 +80,100 @@
         {
           # List packages installed in system profile. To search by name, run:
           # $ nix-env -qaP | grep wget
-          environment.systemPackages = with pkgs;
-          let
-          lapkgs = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-          # pinpkgs = inputs.nixpkgs_pin.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-          # overlay bumps opencode to 1.19.5 (not in nixpkgs)
-          opencodepkgs = (inputs.nixpkgs_opencode.legacyPackages.${pkgs.stdenv.hostPlatform.system}).extend (import ./overlays/opencode.nix);
-          in
-          [
-            lapkgs.omp
-            herdr
-            ncdu
-            nvd
-            nix-weather
-            nix-forecast
-            git
-            pstree
-            lazygit
-            nix-output-monitor
-            htop
-            btop
-            nixfmt
-            git-crypt
-            # repomix
-            # claude-code
-            # aider-chat
-            # aider-chat-with-playwright
-            # aider-chat-with-browser
-            devenv
-            # skhd # Simple Hotkey Daemon for global keyboard shortcuts
-            # alt-tab-macos
-            nodejs
-            glab # gitlab command line interface
-            docker
-            docker-compose
-            docker-credential-helpers
-            # script-directory
-            bindfs
-            openvpn
-            # mr # myrepos
-            # gita # alternative to myrepos
-            mu-repo # alternative to myrepos
-            uv
-            # ruff
-            # tilt
-            kubectl
-            # k9s
-            audacity
-            # postgresql
-            # ffmpeg-full
-            # agenix-cli
-            inputs.agenix.packages."aarch64-darwin".default
-            # ngrok
-            eternal-terminal
-            yt-dlp
-            inetutils
-            # pear-desktop # youtube music
-            # my-kubernetes-helm
-            # my-helmfile
-            # ranger
-            # spotdl
-            # beets
-            nmap
-            # aerospace
+          environment.systemPackages =
+            with pkgs;
+            let
+              lapkgs = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+              # pinpkgs = inputs.nixpkgs_pin.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+              # overlay bumps opencode to 1.19.5 (not in nixpkgs)
+              opencodepkgs = (inputs.nixpkgs_opencode.legacyPackages.${pkgs.stdenv.hostPlatform.system}).extend (
+                import ./overlays/opencode.nix
+              );
+            in
+            [
+              lapkgs.omp
+              herdr
+              ncdu
+              nvd
+              nix-weather
+              nix-forecast
+              git
+              pstree
+              lazygit
+              nix-output-monitor
+              htop
+              btop
+              nixfmt
+              git-crypt
+              # repomix
+              # claude-code
+              # aider-chat
+              # aider-chat-with-playwright
+              # aider-chat-with-browser
+              devenv
+              # skhd # Simple Hotkey Daemon for global keyboard shortcuts
+              # alt-tab-macos
+              nodejs
+              glab # gitlab command line interface
+              docker
+              docker-compose
+              docker-credential-helpers
+              # script-directory
+              bindfs
+              openvpn
+              # mr # myrepos
+              # gita # alternative to myrepos
+              mu-repo # alternative to myrepos
+              uv
+              # ruff
+              # tilt
+              kubectl
+              # k9s
+              audacity
+              # postgresql
+              # ffmpeg-full
+              # agenix-cli
+              inputs.agenix.packages."aarch64-darwin".default
+              # ngrok
+              eternal-terminal
+              yt-dlp
+              inetutils
+              # pear-desktop # youtube music
+              # my-kubernetes-helm
+              # my-helmfile
+              # ranger
+              # spotdl
+              # beets
+              nmap
+              # aerospace
 
-            # Ai harness and its toolsk
-            opencodepkgs.opencode
-            # claude-code
-            # Ai Tools
-            (python3.withPackages (ps: [ ps.pdftotext ]))
-            # pandoc # umwandeln von dokumenten
+              # Ai harness and its toolsk
+              opencodepkgs.opencode
+              # claude-code
+              # Ai Tools
+              (python3.withPackages (ps: [ ps.pdftotext ]))
+              # pandoc # umwandeln von dokumenten
 
-            # vscode
-            killport
-            sonar # find processes listening on ports
-            nil # language server for nix in zed
-            nixd # language server for nix in zed
-            nix-sweep
-            mosh
-            azure-cli
-            kubeseal
-            hurl
-            aria2 # downloader
-            nvd # diff package versions between two store paths / generations
-            # ice-bar # mac menu bar manager
-            yazi # ranger alternative
-            mpv
-            cloudflared
-            android-tools
-            mpv
-          ];
+              # vscode
+              killport
+              sonar # find processes listening on ports
+              nil # language server for nix in zed
+              nixd # language server for nix in zed
+              nix-sweep
+              mosh
+              azure-cli
+              kubeseal
+              hurl
+              aria2 # downloader
+              nvd # diff package versions between two store paths / generations
+              # ice-bar # mac menu bar manager
+              yazi # ranger alternative
+              mpv
+              cloudflared
+              android-tools
+              mpv
+              netlify-cli
+            ];
           nixpkgs.overlays = [
             (self: super: {
               # Go 1.26 made -linkmode=external a hard error when CGO_ENABLED=0
@@ -184,7 +188,9 @@
                   fabric = pysuper.fabric.overridePythonAttrs (old: {
                     pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "invoke" ];
                     doCheck = false;
-                    meta = old.meta // { broken = false; };
+                    meta = old.meta // {
+                      broken = false;
+                    };
                   });
                 })
               ];
